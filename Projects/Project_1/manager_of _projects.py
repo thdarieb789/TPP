@@ -1,6 +1,7 @@
 file = "ttt.txt"
 
 
+
 def create():
     print("Напиши заметку:")
     note = input().strip()
