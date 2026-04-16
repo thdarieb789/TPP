@@ -10,24 +10,12 @@ public interface IEffect
 }
 public interface IInteracteble
 {
-    string Id
-    {
-        get
-        {
-            return health;
-
-        }
-        set
-        {
-            health = value;
-        }
-    }
-    void Interact(GameState state);
-
+    string Id { get; set; }
+    void Interact(GameState state);
 }
 
 
-class GameState
+public class GameState
 {
     private int health;
     private List<string> inventory;
@@ -39,83 +27,40 @@ class GameState
 
     public int Health
     {
-        get
-        {
-            return health;
-        }
-        set
-        {
-            health = value;
-        }
+        get{return health;}
+        set{health = value;}
     }
     public List<string> Inventory
     {
-        get
-        {
-            return inventory;
-        }
-        set
-        {
-            inventory = value;
-        }
+        get{return inventory;}
+        set{inventory = value;}
     }
     public Dictionary<string, bool> Flags
     {
-        get
-        {
-            return flags;
-        }
-        set
-        {
-            flags = value;
-        }
+        get{return flags;}
+        set{flags = value;}
     }
     public List<string> Diary
     {
         get
-        {
-            return diary;
-        }
-        set
-        {
-            diary = value;
-        }
+        {return diary;}
+        set{diary = value;}
     }
     public bool IsWin
     {
-        get
-        {
-            return isWin;
-
-        }
-        set
-        {
-            isWin = value;
-        }
+        get{return isWin;}
+        set{isWin = value;}
     }
     public bool IsDead
     {
         get
-        {
-            return isDead;
-
-        }
-        set
-        {
-            isDead = value;
-        }
+        {return isDead;}
+        set{isDead = value;}
     }
     public string CurrentLocationId
     {
-        get
-        {
-            return currentLocationId;
-
-        }
-        set
-        {
-            currentLocationId = value;
-        }
+        get{return currentLocationId;}
+        set{currentLocationId = value;}
     }
     public GameState()
     {
@@ -134,13 +79,9 @@ class HasItemCondition : ICondition
     public string ItemName
     {
         get
-        {
-            return itemName;
-        }
+        {return itemName;}
         set
-        {
-            itemName = value;
-        }
+        {itemName = value;}
     }
     public HasItemCondition(string itemName)
     {
@@ -151,87 +92,60 @@ class HasItemCondition : ICondition
         return state.Inventory.Contains(itemName);
     }
 }
-class DamageEffect: IEffect
+class DamageEffect : IEffect
 {
-    private int amount;
-    public int Amount
-    {
-        get
-        {
-            return amount;
-        }
-        set
-        {
-            amount = value;
-        }
-    }
-    public DamageEffect(int amount)
-    {
-        this.amount = amount;
-    }
-    public void Apply(GameState state)
-    {
-        state.Health -= amount;
-        state.Log.Add("Вы получили урон:" + amount);
-    }
+    private int amount;
+    public int Amount
+    {
+        get { return amount; }
+        set { amount = value; }
+    }
+    public DamageEffect(int amount)
+    {
+        this.amount = amount;
+    }
+    public void Apply(GameState state)
+    {
+        state.Health -= amount;
+        state.Diary.Add("Вы получили урон: " + amount);
+        if (state.Health <= 0) state.IsDead = true;
+    }
 }
 class Location
 {
-    private string name;
-    private string description;
-    private Dictionary<string, string> exits;
-    private List<IInteracteble> objects;
-    public string Objects
-    {
-        get
-        {
-            return objects;
-        }
-        set
-        {
-            objects = value;
-        }
-    }
-    public string Exits
-    {
-        get
-        {
-            return exits;
-        }
-        set
-        {
-            exits = value;
-        }
-    }
-    public string Description
-    {
-        get
-        {
-            return description;
-        }
-        set
-        {
-            description = value;
-        }
-    }
-    public string Name
-    {
-        get
-        {
-            return name;
-        }
-        set
-        {
-            name = value;
-        }
-    }
-    public Location(string nname, string desc)
-    {
-        name = nname;
-        description = desc;
-        exits = new Dictionary<string, string>();
-        objects = new List<IInteracteble>();
-    }
+    private string name;
+    private string description;
+    private Dictionary<string, string> exits;
+    private List<IInteracteble> objects;
+
+    public List<IInteracteble> Objects
+    {
+        get { return objects; }
+        set { objects = value; }
+    }
+    public Dictionary<string, string> Exits
+    {
+        get { return exits; }
+        set { exits = value; }
+    }
+    public string Description
+    {
+        get { return description; }
+        set { description = value; }
+    }
+    public string Name
+    {
+        get { return name; }
+        set { name = value; }
+    }
+
+    public Location(string nname, string desc)
+    {
+        name = nname;
+        description = desc;
+        exits = new Dictionary<string, string>();
+        objects = new List<IInteracteble>();
+    }
 }
 class Chest: IInteracteble
 {
@@ -240,13 +154,9 @@ class Chest: IInteracteble
     public string Id
     {
         get 
-        { 
-            return id; 
-        }
+        {return id;}
         set 
-        { 
-            id = value; 
-        }
+        {id = value;}
     }
 
     public string ItemInside
@@ -279,52 +189,143 @@ class Chest: IInteracteble
 }
 class Program
 {
-    static GameState state = new GameState();
-    private static Dictionary<string, string> world;
-    public static Dictionary<string, string> World
-    {
-        get
-        {
-            return world;
-        }
-        set
-        {
-            world = value;
-        }
-    }
-    public Location()
-    {
-        this.Name = "Новая локация";
-        this.Description = "Здесь пока ничего.";
-        this.Exits = new Dictionary<string, string>();
-    }
-    public Location(string name, string desc)
-    {
-        this.Name = name;
-        this.Description = desc;
-        this.Exits = new Dictionary<string, string>();
-    }
-    static void Main(string[] args)
-    {
-        Location hall = new Location("Холл", "Вы находитесь в главном зале.");
-        world.Add("Hall", hall);
-        Console.WriteLine("Локация: " + world["Hall"].Name);
-        Location storage = new Location("Склад", "Тут темно и пахнет пылью.");
-        hall.Exits.Add("север", "Storage");
-        storage.Exits.Add("юг", "Hall");
-        storage.Objects.Add(new Chest("ящик", "Key"));
-        world.Add("Hall", hall);
-        world.Add("Storage", storage);
-        Console.WriteLine("Игра началась!");
-        while (!state.IsDead && !state.IsWin)
-        {
-            Location current = world[state.CurrentLocationId];
-            Console.WriteLine("\nВы находитесь в: " + current.Name);
-            Console.WriteLine(current.Description);
+    static GameState state = new GameState();
+    private static Dictionary<string, Location> world = new Dictionary<string, Location>();
 
-            Console.Write("Что делать? (go, inv, interact, help): ");
-            string input = Console.ReadLine().ToLower();
-            string[] words = input.Split(' ');
+    public static Dictionary<string, Location> World
+    {
+        get { return world; }
+        set { world = value; }
+    }
+
+    static void Main(string[] args)
+{
+    Location hall = new Location("Холл", "Вы в главном зале. На севере — склад, на востоке — коридор, на юге — большая дверь.");
+    Location storage = new Location("Склад", "Тут горы ящиков и пыльные полки. На юге — холл.");
+    Location darkCorridor = new Location("Коридор", "Тут очень темно и жутко. На западе — холл, на востоке — генераторная.");
+    Location generatorRoom = new Location("Генераторная", "Гул машин заполняет комнату. На западе — коридор.");
+    Location exit = new Location("Выход", "Свежий воздух! Вы открыли дверь ключом и спаслись.");
+
+    hall.Exits.Add("север", "Storage");
+    hall.Exits.Add("восток", "DarkCorridor");
+
+    storage.Exits.Add("юг", "Hall");
+
+    darkCorridor.Exits.Add("запад", "Hall");
+    darkCorridor.Exits.Add("восток", "GeneratorRoom");
+
+    generatorRoom.Exits.Add("запад", "DarkCorridor");
+
+    storage.Objects.Add(new Chest("ящик", "Torch")); // Фонарик для коридора 
+    generatorRoom.Objects.Add(new Chest("рычаг", "Key")); // Ключ для победы 
+
+    world.Add("Hall", hall);
+    world.Add("Storage", storage);
+    world.Add("DarkCorridor", darkCorridor);
+    world.Add("GeneratorRoom", generatorRoom);
+    world.Add("Exit", exit);
+
+    Console.WriteLine("=== МИНИ-КВЕСТ ЗАПУЩЕН ===");
+    Console.WriteLine("Цель: Найти ключ и выбраться через южную дверь Холла.");
+
+    while (!state.IsDead && !state.IsWin)
+    {
+        Location current = world[state.CurrentLocationId];
+
+        
+        if (state.CurrentLocationId == "DarkCorridor" && !state.Inventory.Contains("Torch"))
+        {
+            DamageEffect trap = new DamageEffect(20);
+            trap.Apply(state);
+        }
+
+        if (state.IsDead) break;
+
+        Console.WriteLine("\n--- " + current.Name + " ---");
+        Console.WriteLine(current.Description);
+        Console.WriteLine("HP: " + state.Health + " | Инвентарь: " + string.Join(", ", state.Inventory));
+
+        Console.Write("\nВведите команду: ");
+        string input = Console.ReadLine().ToLower();
+        string[] words = input.Split(' ');
+
+        switch (words[0])
+        {
+            case "go":
+                if (words.Length > 1)
+                {
+                    string direction = words[1];
+
+                    // Специальная проверка для запертой двери на Юг в Холле 
+                    if (state.CurrentLocationId == "Hall" && direction == "юг")
+                    {
+                        if (state.Inventory.Contains("Key"))
+                        {
+                            state.CurrentLocationId = "Exit";
+                            state.IsWin = true; // Условие победы 
+                        }
+                        else
+                        {
+                            Console.WriteLine("Дверь заперта. Похоже, нужен ключ.");
+                        }
+                    }
+                    else if (current.Exits.ContainsKey(direction))
+                    {
+                        state.CurrentLocationId = current.Exits[direction];
+                    }
+                    else
+                    {
+                        Console.WriteLine("Туда нет прохода.");
+                    }
+                }
+                break;
+            case "look":
+                    Console.WriteLine("\n" + current.Description);
+                    Console.Write("Выходы: " + string.Join(", ", current.Exits.Keys));
+                    
+                    List<string> objIds = new List<string>();
+                    foreach (var o in current.Objects) objIds.Add(o.Id);
+                    Console.WriteLine("\nОбъекты: " + (objIds.Count > 0 ? string.Join(", ", objIds) : "ничего особенного."));
+                    break;
+
+            case "interact":
+                if (words.Length > 1)
+                {
+                    IInteracteble obj = current.Objects.Find(x => x.Id == words[1]);
+                    if (obj != null)
+                    {
+                        obj.Interact(state);
+                    }
+                    else
+                    {
+                        Console.WriteLine("Я не вижу здесь объекта '" + words[1] + "'.");
+                    }
+                }
+                break;
+
+            case "inv":
+                Console.WriteLine("Ваши вещи: " + string.Join(", ", state.Inventory));
+                break;
+
+            case "help":
+                Console.WriteLine("Команды: look, go [направление], interact [id], inv, help");
+                break;
+
+            default:
+                Console.WriteLine("Неизвестная команда.");
+                break;
+        }
+    }
+
+// Финал игры 
+    if (state.IsWin)
+    {
+        Console.WriteLine("\n" + world["Exit"].Description);
+        Console.WriteLine("ПОЗДРАВЛЯЕМ! ВЫ ВЫИГРАЛИ!");
+    }
+    else if (state.IsDead)
+    {
+        Console.WriteLine("\n[ИГРА ОКОНЧЕНА] Ваши силы иссякли...");
     }
 }
 }
